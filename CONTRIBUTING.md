@@ -6,6 +6,27 @@ The project welcomes your contributions whether they be:
 * making a code contribution ([create a fork](https://github.com/gemaraproj/gemara/fork))
 * updating our [docs](https://github.com/gemaraproj/gemara/blob/main/README.md)
 
+## Prerequisites and local verification
+
+Install the following tools before running checks locally:
+
+* **Go:** `1.26` or later (see [cmd/go.mod](cmd/go.mod); [test/go.mod](test/go.mod) targets `1.25.0`, and CI uses `cmd/go.mod`).
+* **CUE CLI:** `v0.15.1` (pinned in [cue.mod/module.cue](cue.mod/module.cue) and [validate-cue](.github/actions/validate-cue/action.yml)). Newer CUE releases (such as `v0.18.0`) currently fail formatting and `--verbose` checks.
+* **GNU `make` (optional):** Convenient on macOS/Linux and Windows. On Windows, the [Makefile](Makefile) automatically uses Git for Windows (`sh.exe`) when available.
+* **GitHub CLI (`gh`, optional):** Only required for `make breaking-check` to download the latest `v1` release baseline.
+
+If you do not have `make` installed (for example, in Windows PowerShell), run the direct commands below from the repository root:
+
+| Check | `make` target | Direct CLI / PowerShell equivalent |
+|:------|:--------------|:-----------------------------------|
+| Format CUE schemas | `make cuefmtcheck` | `cue fmt --check --files .` (auto-format with `cue fmt .`) |
+| Validate CUE syntax | `make lintcue` | `cue eval . --all-errors --verbose` |
+| Tidy CUE module | `make tidy` | `cue mod tidy` |
+| Run schema & CLI tests | `make test` | `go -C test test -v -count=1 ./...` and `go -C cmd test -v -count=1 ./...` |
+
+> [!NOTE]
+> Keep `-count=1` when running `go test`: the tests read the `*.cue` schemas at runtime, which Go's test cache does not track. In Windows PowerShell 5.1, separate commands on one line with `;` instead of `&&` (or run each command on its own line).
+
 ## PR guidelines
 
 All changes to the repository should be made via PR ([OSPS-AC-03](https://baseline.openssf.org/#osps-ac-03)).
